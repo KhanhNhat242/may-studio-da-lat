@@ -78,7 +78,7 @@ Phiếu không yêu cầu: giỏ hàng, thanh toán, đăng nhập, trang quản
 
 - **Phong cách theo phiếu**: ảnh cưới nổi bật, bố cục editorial tối giản, hiện đại và sang trọng; trắng ngà, đen than, champagne.
 - **Hướng riêng của Mây** (người dùng chốt 25/12/2026, để khác hai demo HongKong Wedding và GEM Bridal): thoáng, nhẹ, nhiều ảnh thiên nhiên Đà Lạt, chỉ footer có nền đen.
-- **Style**: Minimalist Monochrome làm khung; Hero-Centric với ảnh nguyên bản, chữ nằm dưới ảnh; Exaggerated Minimalism cho tên studio ở hero; Editorial Grid cho giới thiệu và album; dịch vụ là mục lục chữ lớn, ảnh đổi theo mục đang trỏ (thay Bento); Accessible & Ethical làm chuẩn chung.
+- **Style**: Minimalist Monochrome làm khung; hero có chữ và liên hệ bên trái, 6 ảnh hình thoi giữ nguyên màu gốc cùng đường chéo bên phải (mobile: 5 ảnh ở trên, chữ ở dưới); Exaggerated Minimalism cho tên studio ở hero; giới thiệu là cụm 3 ảnh chồng lớp bên trái, chữ và 3 mục có icon bên phải (không dùng số liệu khi khách chưa xác nhận); album là các dải 7 ảnh cắt chéo 45°, thanh tab dính dưới header (gộp cả váy cưới và áo dài, 4 tab); dịch vụ là băng ảnh cong lặp vòng gồm 5 thẻ, thẻ giữa lớn nhất và có mô tả kèm link; makeup có tiêu đề hai dòng so le, ảnh nhỏ ở đáy trái và chân dung lớn sát mép phải; Accessible & Ethical làm chuẩn chung.
 - **Tránh**: Social Proof, Parallax, Vintage Analog, Dark Mode, Aurora UI, Nature Distilled, Soft UI, và các dấu hiệu AI slop liệt kê ở mục 3 của AGENTS.md.
 - **Font**: Noto Serif Display cho tiêu đề (cùng kiểu chữ tương phản cao với các ảnh thiết kế của studio), Be Vietnam Pro cho nội dung.
 - **Token màu** (chưa phải nhận diện chính thức):
@@ -86,7 +86,7 @@ Phiếu không yêu cầu: giỏ hàng, thanh toán, đăng nhập, trang quản
 | Token | Mã | Dùng cho |
 |---|---|---|
 | (trắng) | #FFFFFF | Nền chính |
-| `backdrop` | #D1D6DA | Nền phần trang phục, lấy mẫu từ phông xám trong ảnh studio |
+| `backdrop` | #D1D6DA | Nền chờ của bản đồ, lấy mẫu từ phông xám trong ảnh studio |
 | `ink` | #1E1E1E | Chữ chính, link, nút chính, footer |
 | `graphite` | #5A5752 | Chữ phụ |
 | `field` | #928C83 | Viền ô nhập, không dùng cho chữ |
@@ -95,7 +95,7 @@ Phiếu không yêu cầu: giỏ hàng, thanh toán, đăng nhập, trang quản
 | `champagne-deep` | #8A6A3C | Màu khi rê chuột lên nút, số điện thoại |
 
 - **Dòng chữ**: không để rớt một chữ ở dòng cuối tại mọi kích thước màn hình; dùng hàm `keep()` trong `lib/text.ts`.
-- **Màn hình lớn**: nội dung giãn và phóng theo màn hình, không để trống hai bên. Hero vừa đủ một màn hình.
+- **Màn hình lớn**: nội dung giãn và phóng theo màn hình, không để trống hai bên. Hero vừa đủ một màn hình; từ 1536px trở lên thì cao tối đa `max(720px, 38vw)` để thấy được phần kế tiếp.
 - **Tham khảo**, khách chưa xác nhận: https://gaonauwedding.com/ và https://wedding.guustudio.vn/
 
 ## 7. Tư liệu
@@ -126,7 +126,7 @@ Dev điền trên phiếu: **Dev phụ trách**, **Trạng thái demo**, **Link 
 | Q09 | Review có nguồn xác thực | Ẩn phần review |
 | Q10 | Màu, nhận diện chính thức và file logo gốc | Dùng đề xuất ở mục 6 và logo JPG đã xử lý |
 | Q11 | Tên và phân loại concept của ảnh; quyền dùng ảnh khách của studio | Phân loại theo những gì thấy trong ảnh, không bịa tên cặp đôi hay địa điểm |
-| Q13 | Chưa có ảnh áo dài cưới (F04) | Tab Áo dài ghi ảnh đang cập nhật, dẫn đến tư vấn |
+| Q13 | Ảnh áo dài | Đã có 18 ảnh trong `public/images/ao-dai` (25/12/2026). Nhiều ảnh lộ tên cặp đôi và ngày cưới nên chỉ dùng 7 ảnh không lộ tên |
 | Q12 | Mục "Lưu ý / điều cần tránh" trống | Hỏi sale |
 
 ## 10. Lịch sử thay đổi
@@ -137,3 +137,22 @@ Dev điền trên phiếu: **Dev phụ trách**, **Trạng thái demo**, **Link 
 | 25/12/2026 | Dựng landing page một trang; chốt màu, font, bố cục 9 section; thêm Q13 | Bản mô tả thiết kế của người dùng |
 | 25/12/2026 | Đổi hệ style và token màu ở mục 6 (thay bảng màu cũ), hero nền sáng, bento dịch vụ, 3 dải ảnh ngoại cảnh, review bật bằng dữ liệu | Phân tích style của người dùng |
 | 25/12/2026 | Sửa toàn bộ section để bỏ dấu hiệu AI slop: đổi font tiêu đề, nền trắng thay nền ngà, bỏ đường kẻ champagne, bỏ bento và 2 trong 3 dải ảnh, viết lại chữ, bỏ hiệu ứng cuộn | Yêu cầu của người dùng |
+| 25/12/2026 | Đổi bố cục hero sang mảng ảnh hình thoi có đường chéo, ảnh giữ màu gốc | Ảnh mẫu của người dùng |
+| 25/12/2026 | Đổi bố cục giới thiệu sang cụm ảnh chồng lớp kèm 3 mục có icon | Ảnh mẫu của người dùng |
+| 25/12/2026 | Gộp album và trang phục thành một section 4 tab, thêm ảnh áo dài | Yêu cầu của người dùng |
+| 25/12/2026 | Hero: tên studio có hiệu ứng sóng sáng từng chữ cái, danh sách dịch vụ đổi thành câu tóm tắt 2 dòng | Yêu cầu của người dùng |
+| 25/12/2026 | Album đổi sang dải ảnh cắt chéo, tiêu đề và thanh tab dính dưới header; link "Tư vấn mẫu này" chuyển vào khung xem ảnh lớn | Ảnh mẫu của người dùng |
+| 25/12/2026 | Dịch vụ đổi từ danh sách chữ sang băng ảnh cong 5 thẻ | Ảnh mẫu của người dùng |
+| 25/12/2026 | Makeup đổi sang bố cục tiêu đề so le và chân dung lớn bên phải | Ảnh mẫu của người dùng |
+| 25/12/2026 | Hero: câu tóm tắt có hiệu ứng gõ chữ (TextType của React Bits), thêm thư viện gsap | Yêu cầu của người dùng |
+| 25/12/2026 | Hero: ảnh phóng nhẹ khi rê chuột; giới thiệu: vòng chữ tự xoay | Yêu cầu của người dùng |
+| 25/12/2026 | Album: chỉ thanh tab dính khi cuộn, tiêu đề cuộn đi | Yêu cầu của người dùng |
+| 25/12/2026 | Dịch vụ: băng ảnh dính lại và chuyển thẻ theo quãng cuộn, thẻ hai bên mờ nhẹ | Yêu cầu của người dùng |
+| 25/12/2026 | Hero: bỏ hiệu ứng gõ chữ ở câu tóm tắt, gỡ gsap | Yêu cầu của người dùng |
+| 25/12/2026 | Album: tiêu đề và thanh tab thành hai hàng, căn giữa | Yêu cầu của người dùng |
+| 25/12/2026 | Album: mỗi phân loại hiện 1 cụm ảnh, thêm nút "Xem thêm" khi còn ảnh | Yêu cầu của người dùng |
+| 25/12/2026 | Ảnh lớn sau album đứng yên khi cuộn trang | Yêu cầu của người dùng |
+| 25/12/2026 | Giảm khoảng trống giữa các section, băng ảnh dịch vụ lớn hơn | Yêu cầu của người dùng |
+| 25/12/2026 | Hero: giới hạn chiều cao trên màn hình desktop lớn | Yêu cầu của người dùng |
+| 25/12/2026 | Menu mobile cao hết màn hình, khóa cuộn trang khi mở, thêm link liên hệ ở đáy | Yêu cầu của người dùng (link liên hệ: bổ sung theo quy tắc mục 6) |
+| 25/12/2026 | Album: khóa cuộn trang khi đang mở ảnh lớn | Yêu cầu của người dùng |

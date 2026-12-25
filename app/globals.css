@@ -5,7 +5,7 @@
 /* Token màu và font. Bản dùng cho antd nằm ở lib/antd-theme.ts, sửa thì sửa cả hai. */
 @theme {
   --color-ivory: #faf8f4;
-  /* Màu phông studio, lấy mẫu từ ảnh của khách. Dùng làm nền cho phần trang phục */
+  /* Màu phông studio, lấy mẫu từ ảnh của khách. Nền chờ của bản đồ */
   --color-backdrop: #d1d6da;
   --color-ink: #1e1e1e;
   --color-graphite: #5a5752;
@@ -28,6 +28,8 @@
   :root {
     color-scheme: light;
     --header-h: 4.5rem;
+    /* Lề trên và dưới của mỗi section, khoảng cách giữa hai section bằng gấp đôi */
+    --section-y: 2.5rem;
     /* Lề hai bên co giãn theo màn hình nên không cần max-width */
     --gutter: clamp(1.25rem, 5.5vw, 12rem);
   }
@@ -37,6 +39,12 @@
     font-size: calc(100% + max(0px, (100vw - 1440px) * 0.0055));
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--header-h) - 1px);
+  }
+
+  /* Khóa cuộn trang khi mở ảnh lớn hoặc menu di động, giữ chỗ thanh cuộn để trang đứng yên */
+  html:has(dialog[open], #menu-mobile:not([hidden])) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
   }
 
   *,
@@ -77,6 +85,7 @@
   @media (width >= 64rem) {
     :root {
       --header-h: 5.25rem;
+      --section-y: 3.5rem;
     }
   }
 
@@ -94,7 +103,7 @@
   }
 
   .section {
-    padding-block: 5rem;
+    padding-block: var(--section-y);
   }
 
   .section-title {
@@ -131,6 +140,15 @@
     background: var(--color-champagne-deep);
   }
 
+  .btn-line {
+    border-color: var(--color-ink);
+  }
+
+  .btn-line:hover {
+    background: var(--color-ink);
+    color: #fff;
+  }
+
   /* Đảo màu ngay khi nhấn */
   .btn:active {
     border-color: var(--color-ink);
@@ -152,12 +170,6 @@
   .text-link:hover {
     text-decoration-thickness: 2px;
   }
-
-  @media (width >= 64rem) {
-    .section {
-      padding-block: 8rem;
-    }
-  }
 }
 
 /* antd tính kích thước bằng px, đổi sang rem để form phóng theo màn hình lớn */
@@ -178,23 +190,277 @@
   }
 }
 
-/* Dịch vụ: các ảnh xếp chồng, dịch vụ đang được trỏ tới hiện ảnh của nó */
-.services-photos img {
-  opacity: 0;
-  transition: opacity 0.45s ease;
+/* Hero: ảnh hình thoi xếp so le. --d là đường chéo của một hình.
+   Mobile xếp 2-1-2 vừa bề ngang, từ 640px đủ 6 hình. */
+.hero {
+  --hero-h: calc(100svh - var(--header-h));
+  --d: min(50vw, 24.5svh);
+  --cols: 2;
 }
 
-.services-photos img:first-child {
+.hero-mosaic {
+  position: relative;
+  flex: none;
+  width: calc(var(--d) * var(--cols));
+  height: calc(var(--d) * 2);
+  margin-inline: auto;
+}
+
+.hero-tile {
+  position: absolute;
+  width: calc(var(--d) * 0.7071 - 0.625rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  transform: translate(-50%, -50%) rotate(45deg);
+  /* z-index chỉ hạ xuống sau khi ảnh đã thu lại xong */
+  transition:
+    transform 0.5s var(--ease-soft),
+    z-index 0s 0.5s;
+}
+
+/* Xoay ngược để ảnh đứng thẳng, phóng ra cho phủ kín góc */
+.hero-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: rotate(-45deg) scale(1.4143);
+  transition: transform 0.7s var(--ease-soft);
+}
+
+/* Rê chuột: hình thoi nở nhẹ và nổi lên trên đường chéo, ảnh bên trong phóng theo */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-tile:hover {
+    z-index: 1;
+    transform: translate(-50%, -50%) rotate(45deg) scale(1.07);
+    transition:
+      transform 0.5s var(--ease-soft),
+      z-index 0s;
+  }
+
+  .hero-tile:hover img {
+    transform: rotate(-45deg) scale(1.52);
+  }
+}
+
+.hero-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--d) * 2.5);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hero-lines path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (width < 40rem) {
+  .hero-tile:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (width >= 40rem) {
+  .hero {
+    --d: min(38vw, 28svh);
+    --cols: 2.5;
+  }
+}
+
+@media (width >= 64rem) {
+  .hero {
+    --d: min(24.5vw, var(--hero-h) * 0.47);
+  }
+
+  .hero-mosaic {
+    margin-inline: auto 2.5vw;
+  }
+}
+
+/* Màn hình lớn: hero không cao hết màn hình nữa, để thấy phần kế tiếp */
+@media (width >= 96rem) {
+  .hero {
+    --hero-h: min(100svh - var(--header-h), max(720px, 38vw));
+    --d: min(24.5vw, var(--hero-h) * 0.485);
+  }
+
+  .hero-mosaic {
+    margin-right: var(--gutter);
+  }
+}
+
+/* Tên studio ở hero: sóng sáng chạy qua từng chữ cái.
+   65% đầu chu kỳ là chuyển động, phần còn lại là quãng nghỉ giữa hai lượt */
+@keyframes shimmer {
+  0%,
+  65%,
+  100% {
+    opacity: 0.32;
+    transform: none;
+  }
+
+  32.5% {
+    opacity: 1;
+    transform: translateY(-0.08em) scale(1.08);
+  }
+}
+
+.shimmer {
+  display: inline-block;
+  white-space: pre;
+  animation: shimmer var(--shimmer-cycle) ease-in-out var(--shimmer-delay) infinite backwards;
+}
+
+/* Giới thiệu: lưới chấm sau cụm ảnh */
+.about-dots {
+  background: radial-gradient(circle, var(--color-field) 1.5px, transparent 2px) 0 0 / 1rem 1rem;
+}
+
+/* Dịch vụ: băng ảnh cong. --w là bề ngang thẻ giữa; --x, --scale, --turn theo khoảng cách tới giữa,
+   --side là -1 (trái) hoặc 1 (phải), --drag là quãng đang kéo */
+.carousel-runway {
+  /* 5 dịch vụ, mỗi dịch vụ ứng với 35svh quãng cuộn */
+  height: calc(100svh - var(--header-h) + 5 * 35svh);
+  margin-top: 0.5rem;
+}
+
+.carousel-stage {
+  /* Chiều cao còn lại cho ảnh sau khi trừ header, chữ (và thanh liên hệ trên điện thoại) */
+  --fit: calc((100svh - var(--header-h) - 11.5rem) / 1.7);
+  position: sticky;
+  top: var(--header-h);
+  display: flex;
+  height: calc(100svh - var(--header-h));
+  flex-direction: column;
+  justify-content: center;
+}
+
+.carousel {
+  --w: min(74vw, var(--fit));
+  position: relative;
+  flex: none;
+  height: calc(var(--w) * 1.7 + 7.5rem);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.carousel > li {
+  --x: 0;
+  --scale: 1;
+  --turn: 0deg;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--w);
+  transform: translateX(calc(-50% + var(--side) * var(--x) * var(--w) + var(--drag, 0px)));
+  transition: transform 0.6s var(--ease-soft);
+}
+
+.carousel > [data-offset="1"] {
+  --x: 1.08;
+  --scale: 0.93;
+  --turn: 14deg;
+}
+
+.carousel > [data-offset="2"] {
+  --x: 2.05;
+  --scale: 0.8;
+  --turn: 24deg;
+}
+
+.carousel > [data-offset="3"] {
+  --x: 2.86;
+  --scale: 0.66;
+  --turn: 32deg;
+}
+
+.carousel > [data-offset="4"] {
+  --x: 3.5;
+  --scale: 0.55;
+  --turn: 36deg;
+}
+
+.carousel-card {
+  aspect-ratio: 1 / 1.7;
+  border-radius: 1rem;
+  transform: perspective(calc(var(--w) * 3.5)) rotateY(calc(var(--side) * var(--turn)))
+    scale(var(--scale));
+  transition:
+    transform 0.6s var(--ease-soft),
+    opacity 0.6s var(--ease-soft);
+}
+
+/* Thẻ hai bên mờ nhẹ để thẻ giữa nổi lên, rõ hơn khi trỏ tới */
+.carousel > [data-offset="1"] .carousel-card {
+  opacity: 0.55;
+}
+
+.carousel > :is([data-offset="2"], [data-offset="3"], [data-offset="4"]) .carousel-card {
+  opacity: 0.35;
+}
+
+.carousel > li .carousel-card:is(:hover, :focus-visible) {
   opacity: 1;
 }
 
+.carousel[data-dragging] > li {
+  cursor: grabbing;
+  transition: none;
+}
+
 @media (width >= 48rem) {
-  .services:has(li:nth-child(2) > a:is(:hover, :focus-visible)) img:nth-child(2),
-  .services:has(li:nth-child(3) > a:is(:hover, :focus-visible)) img:nth-child(3),
-  .services:has(li:nth-child(4) > a:is(:hover, :focus-visible)) img:nth-child(4),
-  .services:has(li:nth-child(5) > a:is(:hover, :focus-visible)) img:nth-child(5) {
-    opacity: 1;
+  .carousel-stage {
+    --fit: calc((100svh - var(--header-h) - 8.5rem) / 1.7);
   }
+
+  .carousel {
+    --w: min(56vw, var(--fit));
+  }
+}
+
+@media (width >= 64rem) {
+  .carousel {
+    --w: min(25vw, var(--fit));
+  }
+}
+
+/* Album: ô ảnh cắt chéo. Outline bị clip-path cắt mất nên viền focus vẽ bằng SVG */
+.mosaic-button img {
+  transition: opacity 0.2s;
+}
+
+.mosaic-button:hover img {
+  opacity: 0.85;
+}
+
+.mosaic-button svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.mosaic-button:focus-visible svg {
+  opacity: 1;
+}
+
+.mosaic-button polygon {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 14px;
+  vector-effect: non-scaling-stroke;
+}
+
+.mosaic-button polygon:last-child {
+  stroke: var(--color-ink);
+  stroke-width: 8px;
 }
 
 /* Lightbox */
@@ -214,11 +480,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lightbox-fade {
+  .lightbox-fade,
+  .shimmer {
     animation: none;
   }
 
-  .services-photos img {
+  .carousel > li,
+  .carousel-card {
     transition: none;
   }
 }

@@ -1,6 +1,5 @@
 import { About } from "@/components/about";
 import { Album } from "@/components/album";
-import { Attire } from "@/components/attire";
 import { Booking } from "@/components/booking";
 import { FloatingContact } from "@/components/floating-contact";
 import { Footer } from "@/components/footer";
@@ -21,13 +20,12 @@ export default function Home() {
         <About />
         <Services />
         <Album />
-        <Attire />
         <PhotoBand
           src={hill}
           alt="Cặp đôi đứng trên đồi, khăn voan cô dâu bay trong gió"
           position="50% 25%"
         />
-        <Makeup />
+        {/* <Makeup /> */}
         <Reviews />
         <Booking />
       </main>

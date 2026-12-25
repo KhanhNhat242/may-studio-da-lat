@@ -12,7 +12,7 @@ const links = [
 
 export function Booking() {
   return (
-    <section id="dat-lich" className="pt-20 lg:pt-32">
+    <section id="dat-lich" className="pt-12 lg:pt-20">
       <div className="wrap grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-[6vw]">
         <div>
           <h2 className="section-title">{keep("Đặt lịch tư vấn")}</h2>
@@ -50,7 +50,7 @@ export function Booking() {
         src={site.mapsEmbed}
         title="Bản đồ Mây Studio - Đà Lạt"
         loading="lazy"
-        className="mt-16 block h-[24rem] w-full bg-backdrop lg:mt-28 lg:h-[30rem]"
+        className="mt-10 block h-[24rem] w-full bg-backdrop lg:mt-16 lg:h-[30rem]"
       />
     </section>
   );

@@ -2,12 +2,25 @@
 
 import Image from "next/image";
 import { useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
+import { flushSync } from "react-dom";
+import { placeTile, tall, wide } from "@/lib/mosaic";
 import type { Photo } from "@/lib/photos";
+import { ConsultLink } from "./consult-link";
 import { ArrowIcon, CloseIcon } from "./icons";
 
-export function PhotoGrid({ rows }: { rows: Photo[][] }) {
-  const photos = rows.flat();
+export function PhotoGrid({
+  bands,
+  service = "",
+}: {
+  /** Mỗi dải 7 ảnh. Ban đầu chỉ hiện dải đầu, các dải sau mở bằng nút "Xem thêm" */
+  bands: Photo[][];
+  /** Dịch vụ điền sẵn vào form khi bấm tư vấn một mẫu có tên */
+  service?: string;
+}) {
+  const photos = bands.flat();
+  const grid = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [shown, setShown] = useState(1);
   const touchX = useRef(0);
   const [current, setCurrent] = useState<number | null>(null);
   const photo = current === null ? null : photos[current];
@@ -15,6 +28,13 @@ export function PhotoGrid({ rows }: { rows: Photo[][] }) {
   const open = (index: number) => {
     setCurrent(index);
     dialog.current?.showModal();
+  };
+  // Nút có thể biến mất sau khi bấm, nên chuyển focus sang ảnh đầu tiên vừa hiện
+  const showMore = () => {
+    const first = bands.slice(0, shown).flat().length;
+    flushSync(() => setShown(shown + 1));
+    const buttons = grid.current?.querySelectorAll<HTMLElement>(`[data-photo="${first}"]`) ?? [];
+    for (const button of buttons) if (button.offsetParent) button.focus({ preventScroll: true });
   };
   const move = (step: number) =>
     setCurrent((value) =>
@@ -35,45 +55,28 @@ export function PhotoGrid({ rows }: { rows: Photo[][] }) {
 
   return (
     <>
-      {/* Mỗi hàng chia bề ngang theo đúng tỉ lệ từng ảnh, nên các ảnh cao bằng nhau mà không bị cắt */}
-      <div className="grid gap-1 lg:gap-1.5">
-        {rows.map((row) => (
-          <ul
-            key={row[0].src.src}
-            className="grid grid-flow-dense grid-cols-2 gap-1 md:flex lg:gap-1.5"
-          >
-            {row.map((item) => {
-              const ratio = item.src.width / item.src.height;
-              const share = Math.round(
-                (100 * ratio) /
-                  row.reduce((sum, { src }) => sum + src.width / src.height, 0),
-              );
-              return (
-                <li
-                  key={item.src.src}
-                  className={`min-w-0 ${item.lead ? "col-span-2" : ""}`}
-                  style={{ flex: `${ratio} 1 0%` }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => open(photos.indexOf(item))}
-                    aria-label={`Xem ảnh lớn: ${item.alt}`}
-                    className="block w-full cursor-zoom-in transition-opacity duration-200 hover:opacity-85 focus-visible:-outline-offset-4"
-                  >
-                    <Image
-                      src={item.src}
-                      alt={item.alt}
-                      placeholder="blur"
-                      sizes={`(width >= 48rem) ${share}vw, ${item.lead ? 100 : 50}vw`}
-                      className="w-full"
-                    />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        ))}
+      {/* Điện thoại dùng dải dọc, từ 768px dùng dải ngang */}
+      <div ref={grid}>
+        <Bands
+          layout={tall}
+          bands={bands.slice(0, shown)}
+          onOpen={open}
+          className="grid gap-[2.3vw] md:hidden"
+        />
+        <Bands
+          layout={wide}
+          bands={bands.slice(0, shown)}
+          onOpen={open}
+          className="hidden gap-[1.6vw] md:grid"
+        />
       </div>
+      {shown < bands.length && (
+        <div className="mt-8 flex justify-center lg:mt-10">
+          <button type="button" onClick={showMore} className="btn btn-line cursor-pointer">
+            Xem thêm {bands[shown].length} ảnh
+          </button>
+        </div>
+      )}
 
       <dialog
         ref={dialog}
@@ -129,13 +132,87 @@ export function PhotoGrid({ rows }: { rows: Photo[][] }) {
             </button>
             <p
               aria-live="polite"
-              className="absolute inset-x-20 bottom-7 text-center text-sm tabular-nums"
+              className="absolute top-6 left-4 text-sm tabular-nums lg:top-9 lg:left-6"
             >
               {current + 1}&nbsp;/&nbsp;{photos.length}
             </p>
+            {photo.name && (
+              <div
+                className="absolute inset-x-20 bottom-1.5 text-center lg:bottom-0"
+                onClick={(event) => {
+                  if ((event.target as Element).closest("a")) dialog.current?.close();
+                }}
+              >
+                <p className="text-sm">{photo.name}</p>
+                <ConsultLink service={service} note={photo.name} className="text-link">
+                  Tư vấn mẫu này
+                </ConsultLink>
+              </div>
+            )}
           </>
         )}
       </dialog>
     </>
+  );
+}
+
+function Bands({
+  layout,
+  bands,
+  onOpen,
+  className,
+}: {
+  layout: typeof wide;
+  bands: Photo[][];
+  onOpen: (index: number) => void;
+  className: string;
+}) {
+  return (
+    <div className={className}>
+      {bands.map((band, row) => (
+        <ul
+          key={band[0].src.src}
+          className={`relative overflow-hidden ${row > 0 ? "lightbox-fade" : ""}`}
+          style={{ aspectRatio: `${layout.width} / ${layout.height}` }}
+        >
+          {band.map((item, index) => {
+            // Dải thứ hai lật ngang để hai dải không lặp cùng một bố cục
+            const tile = placeTile(layout, index, row % 2 === 1, {
+              ratio: item.src.width / item.src.height,
+              focus: (layout === tall && item.focusTall) || item.focus,
+              zoom: (layout === tall && item.zoomTall) || item.zoom,
+            });
+            return (
+              <li
+                key={item.src.src}
+                className="absolute"
+                style={{ ...tile.box, clipPath: tile.clipPath }}
+              >
+                <button
+                  type="button"
+                  data-photo={row * band.length + index}
+                  onClick={() => onOpen(row * band.length + index)}
+                  aria-label={`Xem ảnh lớn: ${item.alt}`}
+                  className="mosaic-button relative block size-full cursor-zoom-in scroll-mt-56 overflow-hidden outline-none"
+                >
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    placeholder="blur"
+                    sizes={`${tile.vw}vw`}
+                    className="absolute max-w-none"
+                    style={tile.image}
+                  />
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+                    <polygon points={tile.points} />
+                    <polygon points={tile.points} />
+                  </svg>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ))}
+    </div>
   );
 }

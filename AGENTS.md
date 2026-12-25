@@ -31,16 +31,17 @@ Website demo cho studio ảnh cưới. Mục tiêu chính: khách **đặt lịc
 
 ## 3. Thiết kế
 
-- Bộ style và bảng token nằm ở mục 6 của REQUIREMENTS.md. Nền trắng; `backdrop` (xám phông studio) cho phần trang phục; nền đen chỉ ở footer; `champagne` chỉ dùng ở footer.
-- Góc vuông, không đổ bóng, không parallax, không hạt nhiễu, không gradient, không phủ lớp mờ lên ảnh.
-- Tiêu đề section dùng class `section-title` (Noto Serif Display, letter-spacing không âm). Danh sách váy/áo dài dùng lưới đều, không so le.
+- Bộ style và bảng token nằm ở mục 6 của REQUIREMENTS.md. Nền trắng; nền đen chỉ ở footer; `champagne` chỉ dùng ở footer.
+- Góc vuông (trừ ảnh hình thoi ở hero, ô cắt chéo ở album và thẻ bo góc ở băng ảnh dịch vụ), không đổ bóng, không parallax (trừ ảnh lớn ở `photo-band` đứng yên khi cuộn, theo yêu cầu người dùng), không hạt nhiễu, không gradient trang trí (trừ lưới chấm ở giới thiệu), không phủ lớp mờ lên ảnh (trừ thẻ hai bên ở băng ảnh dịch vụ, mờ nhẹ).
+- Tiêu đề section dùng class `section-title` (Noto Serif Display, letter-spacing không âm). Album và trang phục nằm chung một section, lọc bằng 4 tab: Ngoại cảnh, Studio, Váy cưới, Áo dài.
 - **Chống AI slop**, không đưa trở lại:
-  - thẻ có viền gồm ảnh, tiêu đề, mô tả; danh sách ưu điểm dạng tiêu đề kèm câu phụ; nhãn nhỏ phía trên tiêu đề;
-  - đường kẻ mảnh để trang trí hoặc ngăn section; phân tách bằng khoảng trống và ảnh;
+  - thẻ có viền gồm ảnh, tiêu đề, mô tả; danh sách ưu điểm dạng tiêu đề kèm câu phụ; nhãn nhỏ phía trên tiêu đề (ngoại lệ: phần giới thiệu, theo mẫu người dùng chọn);
+  - đường kẻ mảnh để trang trí hoặc ngăn section; phân tách bằng khoảng trống và ảnh (ngoại lệ: đường chéo ở hero, theo mẫu người dùng chọn);
   - hai section liền nhau có cùng bố cục;
   - câu thơ, câu sáo ("rạng rỡ", "nhẹ nhàng", "chuyện tình mình"). Tiêu đề gọi đúng tên nội dung, câu chữ nói điều studio làm;
-  - hiệu ứng trượt/mờ dần giống nhau khi cuộn tới từng section. Chuyển động chỉ dùng để phản hồi thao tác (đổi ảnh dịch vụ, tab, lightbox).
-- Album giữ nguyên tỉ lệ ảnh gốc, không cắt.
+  - hiệu ứng trượt/mờ dần giống nhau khi cuộn tới từng section. Chuyển động chỉ dùng để phản hồi thao tác (phóng nhẹ ảnh hero khi rê chuột, băng ảnh dịch vụ, tab, lightbox; băng ảnh dính lại và chuyển thẻ theo quãng cuộn, không chạy theo giờ); ngoại lệ là sóng sáng ở tên studio trong hero, vòng chữ xoay ở giới thiệu, theo yêu cầu người dùng.
+- Lề dọc của section dùng `--section-y` (class `section`); không để khoảng trống lớn giữa hai section.
+- Album là các dải 7 ảnh cắt theo đường chéo 45° (`lib/mosaic.ts`), theo mẫu người dùng chọn; mỗi tab hiện 1 dải, dải sau mở bằng nút "Xem thêm"; bấm vào ảnh thì xem đầy đủ. Đổi ảnh thì chỉnh `focus` trong `lib/photos.ts` để không cắt mặt. Chỉ thanh tab dính dưới header khi cuộn trong section, tiêu đề thì cuộn đi. Không dùng ảnh đọc được tên cặp đôi hoặc ngày cưới.
 - Review chỉ bật bằng dữ liệu trong `lib/reviews.ts`; danh sách trống thì không để lại dấu vết nào trên trang.
 - Khai báo màu và font thành token trong `app/globals.css`, đồng bộ với theme của antd. Không hardcode mã màu trong component.
 - Ảnh cưới là trọng tâm. Chỉ có giao diện sáng.
